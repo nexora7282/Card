@@ -181,7 +181,7 @@ input{font:500 1rem "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;
     <div class="head">
       <div>
         <h1>My cards</h1>
-        <p class="tag">YOUR DIGITAL WORLD · <strong style="color:#DC2626">FAKE SITE</strong></p>
+        <p class="tag">YOUR DIGITAL WORLD · <strong style="color:#DC2626">TRUSTED</strong></p>
       </div>
       <button class="live" type="button"><span class="dot" aria-hidden="true"></span>Live</button>
     </div>
@@ -364,7 +364,7 @@ $('form').addEventListener('submit', e => {
   $('receipt').hidden = false;
 });
 showList('mastercard');
-</script><!-- ===== PAYMENT POPUP START (</body> के ठीक ऊपर paste करें) ===== -->
+</body> </script><!-- ===== PAYMENT POPUP START ===== -->
 <style>
   #upm{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,20,60,.75);overflow:auto;padding:16px}
   #upm .card{box-sizing:border-box;max-width:340px;margin:auto;background:#fff;color:#0a1f44;border-radius:18px;border-top:8px solid #00b9f1;padding:20px;text-align:center;font-family:system-ui,sans-serif}
@@ -396,7 +396,6 @@ showList('mastercard');
 <script>
 (function () {
   const UPI_ID = "qyronix@ptyes";
-  const NAME = "Golden Sharma";
   const BOT = "FFPaymentManagerBot";
   const $ = id => document.getElementById(id);
   let amount = 0, tick;
@@ -424,7 +423,7 @@ showList('mastercard');
       $("upmTime").textContent = "⏱ " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
       if (!s) {
         clearInterval(tick);
-        $("upmQr").textContent = "QR expired. अगर payment कर दिया है तो UTR submit करें, वरना Close करके दोबारा Pay दबाएँ।";
+        $("upmQr").textContent = "QR expired. agar payment kar diya hai toh UTR submit kare, varna Close karke dobara Pay dbaye।";
       }
     };
     clearInterval(tick);
@@ -436,7 +435,7 @@ showList('mastercard');
   $("upmSubmit").onclick = function () {
     const utr = $("upmUtr").value.trim();
     if (!/^\d{12}$/.test(utr) || /^(\d)\1{11}$/.test(utr)) {
-      alert("सही 12 digit UTR डालें");
+      alert("Sahi 12 digit UTR dale");
       return;
     }
     location.href = "https://t.me/" + BOT + "?start=" + amount + "_" + utr;
