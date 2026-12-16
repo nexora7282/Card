@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My cards</title>
+<meta name="claude:search" content="Demo page of payment cards. Tabs for Mastercard, Visa, American Express and RuPay show five masked fake cards each; a green Live pill sits in the top right corner. Tapping a card opens its payment screen with locked details, amount, balance and a Pay button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECEFE8; --surface:#FFFFFF; --text:#14201F; --muted:#56655F;
+  --line:#BFC9BC; --accent:#0F5B52; --on-accent:#FFFFFF;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1514; --surface:#16211F; --text:#E7EEE9; --muted:#9BAAA3;
+    --line:#2C3C38; --accent:#58C2B0; --on-accent:#08201C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1514; --surface:#16211F; --text:#E7EEE9; --muted:#9BAAA3;
+  --line:#2C3C38; --accent:#58C2B0; --on-accent:#08201C; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 Outfit,system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 28px}
+[hidden]{display:none!important}
+h1{font-size:1.5rem;font-weight:600;margin:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.tag{margin:2px 0 0;color:var(--muted);font-size:.78rem;font-weight:500;letter-spacing:.18em}
+.live{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text);font:500 .9rem Outfit,sans-serif;cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font:500 1rem Outfit,sans-serif;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.count{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+
+.grid{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* card faces */
+.front{aspect-ratio:1.586;border-radius:18px;padding:20px;color:#F3EBD8;position:relative;overflow:hidden;
+  display:grid;grid-template-rows:auto 1fr auto auto;gap:8px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.card{width:100%;border:0;font:inherit;text-align:left;cursor:pointer;animation:in .35s ease both;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.chipbox{display:flex;align-items:center;gap:8px}
+.brand{display:grid;justify-items:end;gap:3px;font-weight:500;font-size:.72rem}
+.vlogo{font:italic 800 1.5rem/1 Outfit,sans-serif;letter-spacing:.02em}
+.vbr{position:absolute;right:20px;bottom:16px;font:italic 800 2rem/1 Outfit,sans-serif;letter-spacing:.01em}
+.alogo{background:#1F6FD0;color:#fff;font:700 .74rem/1.1 Outfit,sans-serif;letter-spacing:.05em;padding:7px 9px;text-align:center;border-radius:3px;border:1px solid rgba(255,255,255,.4)}
+.rlogo{font:700 1.35rem/1 Outfit,sans-serif}
+.rlogo b{color:#F7931E}.rlogo i{color:#3BB54A;font-style:normal}
+.digits{font:500 clamp(1.05rem,5.2vw,1.35rem)/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;align-self:end}
+.meta{display:flex;gap:22px;font-size:.85rem}
+.meta small{display:block;font-size:.66rem;opacity:.7}
+.meta b{font-weight:500;white-space:nowrap}
+
+/* amex platinum style */
+.front.amex{display:block;container-type:inline-size;color:#23272d;padding:0}
+.amex::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(circle at 28% 55%,rgba(40,50,60,.07) 0 .4cqw,transparent .4cqw 1.6cqw),repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,transparent 1px 3px)}
+.amex::after{content:"";position:absolute;inset:0;border-radius:18px;border:1.4cqw solid #2a2f36;pointer-events:none;
+  box-shadow:inset 0 0 0 .5cqw #c9cfd5,inset 0 0 0 .9cqw #2a2f36}
+.a-word{position:absolute;top:7%;left:0;right:0;text-align:center;font:700 5.4cqw/1 Outfit,sans-serif;letter-spacing:.02em}
+.a-word span{display:block;margin-top:1.6cqw;font:500 3cqw/1 Georgia,serif;letter-spacing:.45em;padding-left:.45em}
+.a-chip{position:absolute;left:9%;top:37%;width:15%}
+.a-tap{position:absolute;left:67%;top:52%;width:4.2cqw}
+.a-cent{position:absolute;left:50%;top:26%;width:22%;transform:translateX(-50%)}
+.a-ribbon{position:absolute;left:62%;top:66%;transform:rotate(-7deg);text-align:center}
+.a-ribbon em{display:block;font:italic 500 2cqw/1 Georgia,serif;letter-spacing:.12em;border:.35cqw solid #2a2f36;border-radius:1cqw;padding:.8cqw 2cqw;background:rgba(255,255,255,.35)}
+.a-ribbon b{display:block;margin-top:1.2cqw;font:500 2.8cqw/1 "IBM Plex Mono",monospace}
+.a-id{position:absolute;left:9%;bottom:12%;display:grid;gap:.8cqw}
+.a-id b{font:500 4cqw/1 "IBM Plex Mono",monospace;letter-spacing:.08em}
+.a-id span{font:500 3cqw/1 Outfit,sans-serif;letter-spacing:.06em}
+.a-micro{position:absolute;left:3%;right:3%;bottom:3.6%;white-space:nowrap;overflow:hidden;font:600 1.6cqw/1 Outfit,sans-serif;letter-spacing:.1em;opacity:.4}
+.a-c{position:absolute;right:6%;bottom:6.6%;font:500 1.6cqw/1 Outfit,sans-serif;opacity:.7}
+
+/* detail */
+.back{font:500 1rem Outfit,sans-serif;cursor:pointer;min-height:44px;padding:0 14px 0 8px;border:0;background:none;color:var(--accent);margin-bottom:8px}
+.dgrid{display:grid;gap:28px}
+@media(min-width:800px){.dgrid{grid-template-columns:1fr 1fr;align-items:center}}
+.stage{perspective:1000px;display:grid;gap:14px;justify-items:center}
+.flip3d{width:min(100%,380px);aspect-ratio:1.586;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.flip3d.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.front{aspect-ratio:auto}
+.face.back{border-radius:18px;color:#F3EBD8;transform:rotateY(180deg);overflow:hidden;display:grid;grid-template-rows:42px 40px 1fr;gap:18px;align-content:start;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.stripe{background:#050B0A;margin-top:26px}
+.sign{margin:0 22px;display:grid;grid-template-columns:1fr 64px;align-items:center;gap:8px}
+.sign i{height:34px;border-radius:4px;background:repeating-linear-gradient(135deg,#E9E2D0 0 6px,#DDD5BF 6px 12px)}
+.sign b{background:#F3EBD8;color:#14201F;border-radius:4px;height:34px;display:grid;place-items:center;font:500 1rem "IBM Plex Mono",monospace}
+.face.back p{margin:0 22px;font-size:.7rem;opacity:.7}
+.flipbtn,.pay{font:600 1rem Outfit,sans-serif;cursor:pointer;min-height:46px;border-radius:10px;border:1px solid var(--accent);padding:0 18px}
+.flipbtn{background:transparent;color:var(--accent)}
+.pay{background:var(--accent);color:var(--on-accent)}
+.bill{width:min(100%,380px);display:grid;gap:8px}
+.row2{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
+.row2 b{font-size:1.5rem;font-weight:600}
+.row2.bal b{font-size:1.1rem;font-weight:500;color:var(--muted)}
+form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+h2{font-size:1.5rem;font-weight:600;margin:0 0 2px}
+.sub{margin:0 0 14px;color:var(--muted)}
+label{display:grid;gap:6px;font-weight:500;font-size:.92rem}
+input{font:500 1rem "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:46px;width:100%;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fake{border:2px dashed var(--accent);border-radius:10px;padding:12px;text-align:center;font-weight:600;letter-spacing:.06em}
+.done{margin:0;font-weight:500;color:var(--accent);min-height:1.5em}
+.note{margin:0;font-size:.8rem;color:var(--muted);text-align:right}
+.receipt{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.receipt h3{margin:0 0 10px;font-size:1rem;font-weight:600}
+.receipt dl{margin:0;display:grid;gap:8px}
+.receipt dl div{display:flex;justify-content:space-between;gap:12px}
+.receipt dt{color:var(--muted);font-size:.9rem}
+.receipt dd{margin:0;font:500 .95rem "IBM Plex Mono",ui-monospace,monospace;overflow-wrap:anywhere;text-align:right}
+.foot{display:block;text-align:right;color:var(--muted);font-size:.8rem;padding-top:14px}
+@media(prefers-reduced-motion:reduce){.card,.flip3d{animation:none;transition:none}.dot{animation:none}}
+.info{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:.9rem;color:var(--muted)}
+.info b{color:var(--text);font-weight:600}
+#form input{pointer-events:none;user-select:none;-webkit-user-select:none;cursor:default;opacity:1;-webkit-text-fill-color:var(--text)}
+#form label{cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBD08C"/><stop offset=".5" stop-color="#C9A55C"/><stop offset="1" stop-color="#E2C27C"/></linearGradient>
+    <symbol id="chip" viewBox="0 0 50 38">
+      <rect x="1" y="1" width="48" height="36" rx="7" fill="url(#gold)" stroke="#8A6A2C"/>
+      <g fill="none" stroke="#7A5A22" stroke-linecap="round">
+        <rect x="17" y="11" width="16" height="16" rx="3"/>
+        <path d="M1 13H17M1 25H17M33 13H49M33 25H49M1 19H17M33 19H49M17 1V11M33 1V11M17 27V37M33 27V37M25 1V11M25 27V37"/>
+      </g>
+    </symbol>
+    <linearGradient id="silv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F8FA"/><stop offset=".5" stop-color="#C5CBD2"/><stop offset="1" stop-color="#E9ECEF"/></linearGradient>
+    <symbol id="chipS" viewBox="0 0 50 38">
+      <rect x="1" y="1" width="48" height="36" rx="7" fill="url(#silv)" stroke="#7B838C"/>
+      <g fill="none" stroke="#7B838C" stroke-linecap="round">
+        <rect x="17" y="11" width="16" height="16" rx="3"/>
+        <path d="M1 13H17M1 25H17M33 13H49M33 25H49M1 19H17M33 19H49M17 1V11M33 1V11M17 27V37M33 27V37M25 1V11M25 27V37"/>
+      </g>
+    </symbol>
+    <symbol id="tapd" viewBox="0 0 20 28">
+      <g fill="none" stroke="#2A2F36" stroke-width="2" stroke-linecap="round">
+        <path d="M3 10A6 6 0 0 1 3 18"/><path d="M7 7A10 10 0 0 1 7 21"/><path d="M11 4A14 14 0 0 1 11 24"/><path d="M15 1A18 18 0 0 1 15 27"/>
+      </g>
+    </symbol>
+    <clipPath id="oval"><ellipse cx="35" cy="46" rx="31" ry="42"/></clipPath>
+    <symbol id="cent" viewBox="0 0 70 92">
+      <ellipse cx="35" cy="46" rx="33" ry="44" fill="#F4F6F8" fill-opacity=".55" stroke="#2A2F36" stroke-width="2.6"/>
+      <ellipse cx="35" cy="46" rx="30" ry="41" fill="none" stroke="#2A2F36" stroke-width=".7"/>
+      <g clip-path="url(#oval)">
+        <path fill="#2A2F36" d="M8 92 L13 71 Q18 62 26 58 L26 50 Q17 45 17 33 Q17 15 36 11 Q51 9 57 23 L58 31 L62 38 L64 42 L60 44 L61 48 L58 51 L59 55 L52 58 L48 62 L47 70 Q57 74 62 84 L66 92Z"/>
+        <path fill="#2A2F36" d="M31 12 Q24 0 10 5 Q16 13 22 21Z"/>
+        <path fill="none" stroke="#F4F6F8" stroke-width="1" d="M30 24 Q40 22 50 28 M26 40 Q34 36 40 46"/>
+        <circle cx="51" cy="40" r="1.1" fill="#F4F6F8"/>
+      </g>
+    </symbol>
+    <symbol id="tap" viewBox="0 0 20 28">
+      <g fill="none" stroke="#F3EBD8" stroke-width="2" stroke-linecap="round">
+        <path d="M3 10A6 6 0 0 1 3 18"/><path d="M7 7A10 10 0 0 1 7 21"/><path d="M11 4A14 14 0 0 1 11 24"/><path d="M15 1A18 18 0 0 1 15 27"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main>
+  <div id="listView">
+    <div class="head">
+      <div>
+        <h1>My cards</h1>
+        <p class="tag">YOUR DIGITAL WORLD · <strong style="color:#DC2626">FAKE SITE</strong></p>
+      </div>
+      <button class="live" type="button"><span class="dot" aria-hidden="true"></span>Live</button>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Card brand">
+      <button class="tab" data-brand="mastercard" aria-pressed="true">Mastercard</button>
+      <button class="tab" data-brand="visa" aria-pressed="false">Visa</button>
+      <button class="tab" data-brand="amex" aria-pressed="false">American Express</button>
+      <button class="tab" data-brand="rupay" aria-pressed="false">RuPay</button>
+    </div>
+    <p class="count" id="count" role="status"></p>
+    <section class="grid" id="grid"></section>
+  </div>
+
+  <div id="detail" hidden>
+    <button class="back" id="back" type="button">&larr; Back to cards</button>
+    <div class="dgrid">
+      <div class="stage">
+        <div class="flip3d" id="f3d"></div>
+        <button type="button" class="flipbtn" id="flipbtn">Flip card</button>
+        <div class="bill">
+          <div class="row2"><span>You pay</span><b id="vTotal"></b></div>
+          <div class="row2 bal"><span>Balance</span><b id="vBal"></b></div>
+        </div>
+      </div>
+      <div>
+        <h2 id="dTitle">Card details</h2>
+        <p class="sub">Card details</p>
+        <form id="form" autocomplete="off">
+          <label>Card number<input id="num" readonly aria-readonly="true" disabled></label>
+          <label>Name on card<input id="name" readonly aria-readonly="true" disabled></label>
+          <div class="row">
+            <label>Expiry<input id="exp" value="****" readonly aria-readonly="true" disabled></label>
+            <label>CVV<input id="cvv" readonly aria-readonly="true" disabled></label>
+          </div>
+          <button class="pay" id="pay" type="submit"></button>
+          <div class="fake" role="note">THIS IS FAKE NUMBER</div>
+          <p class="done" id="done" role="status"></p>
+          <div class="receipt" id="receipt" hidden>
+            <h3>Payment details</h3>
+            <dl>
+              <div><dt>Card number</dt><dd id="rNum"></dd></div>
+              <div><dt>Name on card</dt><dd id="rName"></dd></div>
+              <div><dt>Expiry</dt><dd id="rExp"></dd></div>
+              <div><dt>CVV</dt><dd id="rCvv"></dd></div>
+            </dl>
+          </div>
+          
+        </form>
+      </div>
+    </div>
+  </div>
+  
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// [card number, CVV, name, price, balance]
+const DATA = {
+  mastercard: [
+    ['***4907','****','C****H Y***I',599,13457.86],
+    ['***6782','***','G***T R***Y',799,18457.23],
+    ['***4382','***','N***H D***T',1199,20739.09],
+    ['***5936','**','R****E C****H',1599,45527.61],
+    ['**7382','***','F****T G****P',2200,109030.72]],
+  visa: [
+    ['***9838','****','T****N Y****R',499,11638.76],
+    ['***5281','***','R****E W*****P',699,15683.62],
+    ['***0738','***','F*****Y G****U',899,21648.60],
+    ['***8652','**','Z*****R N*****O',1200,48527.53],
+    ['**5728','**','H****T F******R',2000,78252.52]],
+  rupay: [
+    ['***5372','****','T****R R********K',599,14073.01],
+    ['***6282','***','F****Y D****O',799,18403.52],
+    ['***8872','***','A****N F****I',1249,21003.67],
+    ['***5271','**','V****A H****T',2000,45792.50],
+    ['**2472','**','T****R *Y****R',2499,76203.27]],
+  amex: [
+    ['***6282','****','O*****R F****T',1500,71037.52],
+    ['***5271','***','P****R T****B',2200,103523.00],
+    ['***9828','***','Y******O E*****N',3000,134939.56],
+    ['***5278','**','T****R G****E',3499,189038.24],
+    ['**1324','***','G****R T****R',4100,206397.26]]
+};
+
+const MC = `<svg width="46" height="30" viewBox="0 0 46 30" role="img" aria-label="Mastercard logo"><circle cx="15" cy="15" r="14" fill="#EB001B"/><circle cx="31" cy="15" r="14" fill="#F79E1B"/><path d="M23 3.2a14 14 0 0 1 0 23.6 14 14 0 0 1 0-23.6z" fill="#FF5F00"/></svg>`;
+const BRANDS = {
+  mastercard:{ name:'Mastercard', top:`${MC}<span>Mastercard</span>`, br:'' },
+  visa:      { name:'Visa', top:`<span>Visa card</span>`, br:`<span class="vbr" aria-label="Visa">VISA</span>` },
+  amex:      { name:'American Express', top:`<span class="alogo">AMERICAN<br>EXPRESS</span>`, br:'' },
+  rupay:     { name:'RuPay', top:`<span class="rlogo"><b>Ru</b><i>Pay</i></span><span>RuPay</span>`, br:'' }
+};
+const PAL = {
+  mastercard:[['#14403A','#0A1F1C'],['#1C2A44','#0B1220'],['#5A1F2B','#2A0C12'],['#2B2F33','#101214'],['#1F4B55','#0C2128']],
+  visa:      [['#1A1F71','#0B0E3A'],['#1F3C88','#0C1A45'],['#2A5CAA','#0F2A5A'],['#15395B','#0A1B2E'],['#243B6B','#0E1830']],
+  amex:      [['#EEF0F2','#B9BFC6'],['#E6ECF4','#AEBBCB'],['#F0E3B9','#C7AA62'],['#DCE9DD','#9FB9A4'],['#F1DAD3','#C9A196']],
+  rupay:     [['#1F3A2E','#0B1A14'],['#3D2A12','#1A1007'],['#12343B','#08191D'],['#2C2C2C','#0F0F0F'],['#3A1E1E','#180B0B']]
+};
+
+const last4 = cn => cn.slice(-4);
+const num = cn => '*'.repeat(14) + last4(cn);
+Object.values(DATA).flat().forEach(d => d[1] = '***');
+const bg = (b, i) => `linear-gradient(145deg,${PAL[b][i][0]},${PAL[b][i][1]})`;
+const money = (v, d) => '₹' + v.toLocaleString('en-IN', {minimumFractionDigits:d, maximumFractionDigits:d});
+
+function amexInner(d, i){
+  const sub = ['BUSINESS','','','BUSINESS',''][i];
+  return `<div class="a-word">AMERICAN EXPRESS${sub ? `<span>${sub}</span>` : ''}</div>
+    <svg class="a-chip" viewBox="0 0 50 38" aria-hidden="true"><use href="#chipS"/></svg>
+    <svg class="a-tap" viewBox="0 0 20 28" aria-hidden="true"><use href="#tapd"/></svg>
+    <svg class="a-cent" viewBox="0 0 70 92" aria-hidden="true"><use href="#cent"/></svg>
+    <div class="a-ribbon"><em>MEMBER SINCE</em><b>${['23','19','21','18','24'][i]}</b></div>
+    <div class="a-id"><b>${num(d[0])}</b><span>${d[2]}</span></div>
+    <div class="a-micro" aria-hidden="true">${'AMERICAN EXPRESS '.repeat(14)}</div>
+    <span class="a-c">© AMEX</span>`;
+}
+function frontInner(b, d, i){
+  if (b === 'amex') return amexInner(d, i);
+  return `<div class="top">
+      <span class="chipbox" aria-hidden="true">
+        <svg width="50" height="38"><use href="#chip"/></svg>
+        <svg width="22" height="30"><use href="#tap"/></svg>
+      </span>
+      <span class="brand">${BRANDS[b].top}</span>
+    </div>
+    <span></span>
+    <div class="digits">${num(d[0])}</div>
+    <div class="meta">
+      <div><small>Card holder</small><b>${d[2]}</b></div>
+      <div><small>Expires</small><b>****</b></div>
+    </div>${BRANDS[b].br}`;
+}
+
+const grid = $('grid');
+let brand = 'mastercard';
+
+function showList(b){
+  brand = b;
+  grid.innerHTML = DATA[b].map((d, i) =>
+    `<div class="item"><button type="button" class="card front ${b==='amex'?'amex':''}" data-i="${i}" style="background:${bg(b,i)};animation-delay:${i*50}ms"
+      aria-label="${BRANDS[b].name} card ending ${last4(d[0])}, pay ${money(d[3],0)}">${frontInner(b, d, i)}</button><div class="info"><span>Price <b>${money(d[3],0)}</b></span><span>Balance <b>${money(d[4],2)}</b></span></div></div>`).join('');
+  $('count').textContent = `${BRANDS[b].name}: 5 cards`;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.brand === b)));
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showList(t.dataset.brand)));
+grid.addEventListener('click', e => {
+  const c = e.target.closest('.card'); if (c) openCard(brand, +c.dataset.i);
+});
+
+function openCard(b, i){
+  const d = DATA[b][i];
+  $('f3d').classList.remove('flipped');
+  $('f3d').innerHTML =
+    `<div class="face front ${b==='amex'?'amex':''}" style="background:${bg(b,i)}">${frontInner(b, d, i)}</div>
+     <div class="face back" style="background:${bg(b,i)};${b==='amex'?'color:#23272d':''}" aria-hidden="true">
+       <div class="stripe"></div>
+       <div class="sign"><i></i><b>${d[1]}</b></div>
+     </div>`;
+  $('dTitle').textContent = `${BRANDS[b].name} card`;
+  $('num').value = num(d[0]); $('name').value = d[2]; $('cvv').value = d[1];
+  $('vTotal').textContent = money(d[3], 0);
+  $('vBal').textContent = money(d[4], 2);
+  $('pay').textContent = 'Pay ' + money(d[3], 0);
+  $('pay').dataset.amt = money(d[3], 0);
+  $('done').textContent = ''; $('receipt').hidden = true;
+  $('listView').hidden = true; $('detail').hidden = false;
+  window.scrollTo(0, 0);
+}
+$('back').addEventListener('click', () => {
+  $('detail').hidden = true; $('listView').hidden = false; window.scrollTo(0, 0);
+});
+$('flipbtn').addEventListener('click', () => $('f3d').classList.toggle('flipped'));
+$('cvv').addEventListener('focus', () => $('f3d').classList.add('flipped'));
+$('cvv').addEventListener('blur', () => $('f3d').classList.remove('flipped'));
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  $('done').textContent = 'Fake payment. No money was taken.';
+  $('rNum').textContent = $('num').value; $('rName').textContent = $('name').value;
+  $('rExp').textContent = $('exp').value; $('rCvv').textContent = $('cvv').value;
+  $('receipt').hidden = false;
+});
+showList('mastercard');
+</script>
+<div id="prank" hidden role="alertdialog" aria-label="Prank" style="position:fixed;inset:0;z-index:99;background:#fff;color:#111;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center">
+  <b style="font-size:4rem">PRANK 😂</b>
+  <span>Ye fake site hai. Koi payment nahi hua.</span>
+  <small style="opacity:.6">Band karne ke liye tap karo</small>
+</div>
+<script>
+document.getElementById('form').addEventListener('submit', () => document.getElementById('prank').hidden = false);
+document.getElementById('prank').addEventListener('click', e => e.currentTarget.hidden = true);
+</script>
+</body>
+</html>
