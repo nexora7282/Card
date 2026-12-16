@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My cards</title>
+<title>NEXORA CARDS</title>
 <meta name="claude:search" content="Demo page of payment cards. Tabs for Mastercard, Visa, American Express and RuPay show five masked fake cards each; a green Live pill sits in the top right corner. Tapping a card opens its payment screen with locked details, amount, balance and a Pay button.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -364,15 +364,85 @@ $('form').addEventListener('submit', e => {
   $('receipt').hidden = false;
 });
 showList('mastercard');
-</script>
-<div id="prank" hidden role="alertdialog" aria-label="Prank" style="position:fixed;inset:0;z-index:99;background:#fff;color:#111;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center">
-  <b style="font-size:4rem">PRANK 😂</b>
-  <span>Ye fake site hai. Koi payment nahi hua.</span>
-  <small style="opacity:.6">Band karne ke liye tap karo</small>
+</script><!-- ===== PAYMENT POPUP START (</body> के ठीक ऊपर paste करें) ===== -->
+<style>
+  #upm{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,20,60,.75);overflow:auto;padding:16px}
+  #upm .card{box-sizing:border-box;max-width:340px;margin:auto;background:#fff;color:#0a1f44;border-radius:18px;border-top:8px solid #00b9f1;padding:20px;text-align:center;font-family:system-ui,sans-serif}
+  #upm h3{margin:0 0 4px;font-size:26px}
+  #upm #upmTime{font-size:20px;font-weight:700;color:#c62828;margin:8px 0}
+  #upm #upmQr{width:220px;min-height:220px;margin:8px auto}
+  #upm input,#upm button{box-sizing:border-box;width:100%;padding:12px;margin-top:10px;font-size:16px;border-radius:10px}
+  #upm input{border:2px solid #cfd8e8;text-align:center;background:#fff;color:#0a1f44}
+  #upm button{border:0;background:#012a72;color:#fff;font-weight:700}
+  #upm button:disabled{opacity:.4}
+  #upm #upmClose{background:none;color:#012a72}
+</style>
+
+<div id="upm">
+  <div class="card">
+    <h3>Pay ₹<span id="upmAmt"></span></h3>
+    <div id="upmTime" aria-live="polite"></div>
+    <div id="upmQr"></div>
+    <p><b>All UPI payments accepted</b></p>
+    <label for="upmUtr">Submit your UTR</label>
+    <input id="upmUtr" inputmode="numeric" maxlength="12" placeholder="12 digit UTR">
+    <button type="button" id="upmSubmit">Submit</button>
+    <p>🔒 Unlock details after payment</p>
+    <button type="button" id="upmClose">Close</button>
+  </div>
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-document.getElementById('form').addEventListener('submit', () => document.getElementById('prank').hidden = false);
-document.getElementById('prank').addEventListener('click', e => e.currentTarget.hidden = true);
+(function () {
+  const UPI_ID = "qyronix@ptyes";
+  const NAME = "Golden Sharma";
+  const BOT = "FFPaymentManagerBot";
+  const $ = id => document.getElementById(id);
+  let amount = 0, tick;
+
+  function close() {
+    clearInterval(tick);
+    $("upm").style.display = "none";
+  }
+
+  window.payNow = function (amt) {
+    amount = amt;
+    $("upm").style.display = "block";
+    $("upmAmt").textContent = amt;
+    $("upmUtr").value = "";
+    $("upmQr").innerHTML = "";
+    new QRCode($("upmQr"), {
+      text: "upi://pay?pa=" + UPI_ID + "&pn=" + encodeURIComponent(NAME) +
+            "&am=" + amt + "&cu=INR",
+      width: 220, height: 220
+    });
+
+    const end = Date.now() + 5 * 60 * 1000;
+    const update = () => {
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      $("upmTime").textContent = "⏱ " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      if (!s) {
+        clearInterval(tick);
+        $("upmQr").textContent = "QR expired. अगर payment कर दिया है तो UTR submit करें, वरना Close करके दोबारा Pay दबाएँ।";
+      }
+    };
+    clearInterval(tick);
+    update();
+    tick = setInterval(update, 1000);
+  };
+
+  $("upmClose").onclick = close;
+  $("upmSubmit").onclick = function () {
+    const utr = $("upmUtr").value.trim();
+    if (!/^\d{12}$/.test(utr) || /^(\d)\1{11}$/.test(utr)) {
+      alert("सही 12 digit UTR डालें");
+      return;
+    }
+    location.href = "https://t.me/" + BOT + "?start=" + amount + "_" + utr;
+  };
+})();
 </script>
+<!-- ===== PAYMENT POPUP END ===== -->
 </body>
 </html>
